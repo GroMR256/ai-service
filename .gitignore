@@ -1,0 +1,28 @@
+# Entorno y secretos
+.venv/
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Datos y modelos: van a un bucket o a un registro de modelos, no a Git
+data/
+artifacts/
+*.joblib
+*.pkl
+mlruns/
+
+# Editores y sistema
+.vscode/
+.idea/
+.DS_Store
