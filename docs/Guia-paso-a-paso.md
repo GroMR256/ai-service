@@ -1,5 +1,5 @@
 # Guía paso a paso
-
+ 
 Ocho sesiones para construir `ai-service` mientras aprendes las prácticas que separan un notebook de un sistema en producción. Cada sesión sigue el mismo ciclo: concepto, ejemplo resuelto, tu turno, checkpoint y commit.
 
 ## Cómo usar esta guía
@@ -120,10 +120,13 @@ Un **Protocol** describe qué métodos debe tener un objeto, sin obligarlo a her
 Abre `notebooks/00_punto_de_partida.ipynb` (no hace falta correrlo). Tiene ocho comentarios `# PROBLEMA`. Crea `NOTAS.md` en la raíz del repo y completa esta tabla para los ocho (las celdas se cuentan solo entre las de código):
 
 | Problema | Celda | Dónde vivirá en `src/` |
-| --- | --- | --- |
+| Dependencia no declarada en ningún archivo | 1 | --- |
 | Ruta del modelo escrita en el código | 2 | Variable `AI_MODEL_PATH` en `config.py` (Sesión 6) |
+| Las metricas del modelo no se guardan | 5 | --- |
+| API KEY escrita en el código | 2 | --- |
 | Vectorizador y modelo se guardan por separado | 4 y 6 | Un `Pipeline` en `training.py` (Sesión 2) |
-| … | … | … |
+| Se llama a LLM sin timeout ni reintentos o manejo de errores  | 7 | --- |
+| La ultima celda depende de ejecutar correctamente las anteriroes | 8 | --- |
 
 ### Ejemplo resuelto: `LLMClient`
 

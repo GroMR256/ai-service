@@ -12,14 +12,12 @@ Pista: en un Protocol, el cuerpo de cada método es solo ``...``.
 
 from typing import Protocol
 
-from ai_service.domain.models import Prediction  # noqa: F401 - lo usarás en Classifier
+from ai_service.domain.models import Prediction  
 
 
 class LLMClient(Protocol):
-    # TODO: declara el método complete(...)
-    ...
+    def complete(self, prompt: str, *, max_tokens: int = 512) -> str: ...
 
 
 class Classifier(Protocol):
-    # TODO: declara el método predict(...)
-    ...
+    def predict(self, textos: list[str]) -> list[Prediction]: ...
