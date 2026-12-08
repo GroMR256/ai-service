@@ -28,11 +28,12 @@ class Dataset:
 
 
 def build_pipeline(seed: int = 42) -> Pipeline:
-    """TODO: Pipeline de dos pasos: ``tfidf`` (TfidfVectorizer con sublinear_tf=True) y
-    ``clf`` (LogisticRegression con max_iter=1000 y random_state=seed).
-    Un Pipeline guarda vectorizador y modelo juntos: compáralo con lo que hace el notebook.
-    """
-    raise NotImplementedError("TODO Sesión 2: build_pipeline")
+    return Pipeline(
+        [
+            ("tfidf", TfidfVectorizer(sublinear_tf=True)),
+            ("clf", LogisticRegression(max_iter=1000, random_state=seed)),
+        ]
+    )
 
 
 # Ya está resuelto: es solo la descarga del dataset (requiere internet la primera vez).
@@ -56,18 +57,29 @@ def load_newsgroups(categories: tuple[str, ...] = CATEGORIAS, seed: int = 42) ->
 
 
 def train_and_evaluate(dataset: Dataset, seed: int = 42) -> tuple[Pipeline, dict[str, Any]]:
-    """TODO: entrena el pipeline con train y evalúa con test.
-
-    Devuelve ``(pipeline, metrics)``. ``metrics`` tiene exactamente estas claves:
-    ``f1_macro`` y ``accuracy`` (float redondeado a 4 decimales), ``n_train`` y ``n_test``.
-    """
-    raise NotImplementedError("TODO Sesión 2: train_and_evaluate")
+    pipeline = build_pipeline(seed)
+    pipeline.fit(dataset.x_train, dataset.y_train)
+    y_pred = pipeline.predict(dataset.x_test)
+    metrics = {
+        "f1_macro": round(f1_score(dataset.y_test, y_pred, average='macro'), 4),
+        "accuracy": round(accuracy_score(dataset.y_test, y_pred), 4), 
+        "n_train": len(dataset.x_train), 
+        "n_test": len(dataset.x_test)
+    }
+    
+    return pipeline, metrics
 
 
 def save_artifacts(
     pipeline: Pipeline, metrics: dict[str, Any], out_dir: Path, model_version: str
 ) -> Path:
-    """TODO: crea ``out_dir`` si no existe, guarda ``model.joblib`` con joblib y
-    ``metrics.json`` con las métricas más ``model_version``. Devuelve la ruta del modelo.
-    """
-    raise NotImplementedError("TODO Sesión 2: save_artifacts")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    
+    model_path = out_dir / 'model.joblib'
+    joblib.dump(pipeline, model_path)
+    metrics['model_version'] = model_version
+
+    metrics_path = out_dir / 'metrics.json'
+    with open(metrics_path, 'w') as f:
+        json.dump(metrics, f, indent=2)
+    return model_path
