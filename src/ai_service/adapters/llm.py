@@ -36,19 +36,18 @@ class HttpLLMClient:
 
 
 class FakeLLMClient:
-    """Doble de prueba: respuestas deterministas y registro de llamadas.
-
-    TODO Sesión 3 · tests: tests/unit/test_summarizer.py
-    - Guarda ``reply`` y ``fail``; inicia ``self.calls`` como lista vacía.
-    - ``complete`` agrega el prompt a ``calls``; si ``fail`` es True lanza
-      ``LLMUnavailableError``; si no, devuelve ``reply``.
-    """
+    """Doble de prueba: respuestas deterministas y registro de llamadas."""
 
     def __init__(self, reply: str = "ok", *, fail: bool = False) -> None:
-        raise NotImplementedError("TODO Sesión 3: FakeLLMClient.__init__")
+        self.reply = reply
+        self.fail = fail
+        self.calls: list[str] = []
 
     def complete(self, prompt: str, *, max_tokens: int = 512) -> str:
-        raise NotImplementedError("TODO Sesión 3: FakeLLMClient.complete")
+        self.calls.append(prompt)
+        if self.fail:
+            raise LLMUnavailableError("Fallo simulado del proveedor")
+        return self.reply
 
 
 def build_llm(settings: Settings) -> LLMClient:

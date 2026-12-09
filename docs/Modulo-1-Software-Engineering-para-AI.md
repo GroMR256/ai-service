@@ -1,5 +1,5 @@
 # Módulo 1 — Software Engineering para AI
-
+ 
 Guía de estudio AI Engineer · 7 de diciembre de 2026
 
 ## Ficha del módulo

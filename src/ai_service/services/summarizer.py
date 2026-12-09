@@ -13,11 +13,10 @@ class Summarizer:
     """Recibe el ``LLMClient`` por constructor: nunca lo crea adentro."""
 
     def __init__(self, llm: LLMClient) -> None:
-        raise NotImplementedError("TODO Sesión 3: Summarizer.__init__")
+        self._llm = llm
 
     def summarize(self, text: str, max_words: int = 80) -> str:
-        """TODO: ``ValueError`` si el texto está vacío o solo tiene espacios (sin llamar al
-        LLM); si no, arma el prompt con ``PROMPT`` y devuelve la respuesta sin espacios
-        al inicio ni al final.
-        """
-        raise NotImplementedError("TODO Sesión 3: Summarizer.summarize")
+        if not text.strip():
+            raise ValueError("El texto está vacío")
+        prompt = PROMPT.format(max_words=max_words, text=text)
+        return self._llm.complete(prompt).strip()

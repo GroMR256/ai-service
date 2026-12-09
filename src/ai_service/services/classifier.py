@@ -10,12 +10,15 @@ from ai_service.domain.ports import Classifier
 
 class TextClassifier:
     def __init__(self, classifier: Classifier | None) -> None:
-        raise NotImplementedError("TODO Sesión 3: TextClassifier.__init__")
+        self._classifier = classifier        
 
     def classify(self, texts: list[str]) -> list[Prediction]:
-        """TODO:
-        - Sin clasificador (``None``) → ``ModelNotLoadedError``.
-        - Lista vacía o algún texto vacío tras ``strip()`` → ``ValueError``.
-        - Si no, delega en el clasificador con los textos limpios.
-        """
-        raise NotImplementedError("TODO Sesión 3: TextClassifier.classify")
+        if self._classifier is None:
+            raise ModelNotLoadedError("El clasificador no está cargado")        
+        if not texts:
+            raise ValueError("El texto está vacío")
+        cleaned = [t.strip() for t in texts]
+        if any(not t for t in cleaned):
+            raise ValueError("El texto está vacío")
+        pred = self._classifier.predict(cleaned)
+        return pred

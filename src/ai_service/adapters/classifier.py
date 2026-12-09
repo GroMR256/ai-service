@@ -22,15 +22,19 @@ class SklearnClassifier:
 
     @classmethod
     def from_path(cls, path: str | Path) -> "SklearnClassifier":
-        """TODO: carga el pipeline con joblib (que usa pickle: solo archivos tuyos)."""
-        raise NotImplementedError("TODO Sesión 3: SklearnClassifier.from_path")
+        pipeline = joblib.load(path)
+        return cls(pipeline)
 
     def predict(self, texts: list[str]) -> list[Prediction]:
-        """TODO: con ``predict_proba`` y ``classes_``, devuelve para cada texto la etiqueta
-        de mayor probabilidad y esa probabilidad como ``score``.
-        """
-        raise NotImplementedError("TODO Sesión 3: SklearnClassifier.predict")
-
+        results = []
+        probas = self._pipeline.predict_proba(texts)  
+        classes = self._pipeline.classes_            
+        for row in probas:
+            best = int(row.argmax())                 # índice de la clase más probable
+            label = classes[best]
+            score = row[best]            
+            results.append(Prediction(label, score))
+        return results
 
 class KeywordClassifier:
     """Adapter alternativo basado en reglas de palabras clave.
@@ -42,14 +46,37 @@ class KeywordClassifier:
     """
 
     def __init__(self, keywords: dict[str, list[str]], default: str = "desconocido") -> None:
-        raise NotImplementedError("TODO Sesión 3: KeywordClassifier.__init__")
+        #raise NotImplementedError("TODO Sesión 3: KeywordClassifier.__init__")
+        self.keywords = {
+            label: [word.lower() for word in words] for label, words in keywords.items()
+        }
+        self.default = default
 
     def predict(self, texts: list[str]) -> list[Prediction]:
-        raise NotImplementedError("TODO Sesión 3: KeywordClassifier.predict")
-
+        results = []
+        for texto in texts:
+            max_score = 0
+            max_label = self.default
+            score_global = 0
+            for label, palabras in self.keywords.items():
+                score = sum(texto.lower().count(p) for p in palabras)
+                score_global = score_global + score
+                if score > max_score:
+                    max_score = score
+                    max_label = label
+            if score_global > 0:
+                label = max_label
+                score = max_score / score_global      
+            else:
+                label = self.default
+                score = 0.0          
+            results.append(Prediction(label, score))
+        return results
 
 def load_classifier(path: str | Path) -> Classifier | None:
     """TODO: si el archivo existe, devuelve un ``SklearnClassifier`` cargado; si no,
     ``None`` (el servicio debe arrancar aunque todavía no hayas entrenado).
     """
-    raise NotImplementedError("TODO Sesión 3: load_classifier")
+    if Path(path).exists():
+        return SklearnClassifier.from_path(path)
+    else : None
