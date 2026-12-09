@@ -12,7 +12,7 @@ Pista: en un Protocol, el cuerpo de cada método es solo ``...``.
 
 from typing import Protocol
 
-from ai_service.domain.models import Prediction  
+from ai_service.domain.models import Prediction
 
 
 class LLMClient(Protocol):

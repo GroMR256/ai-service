@@ -33,7 +33,19 @@ build-backend = "hatchling.build"
 packages = ["src/ai_service"]
 
 # ---------------------------------------------------------------- Ruff (Bloque 4)
-# TODO Sesión 4: agrega aquí [tool.ruff] y [tool.ruff.lint] (Ejercicio 4).
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+extend-exclude = ["notebooks"] # el notebook de partida tiene problemas a propósito
+force-exclude = true           # respeta la exclusión también en pre-commit
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "N", "RUF", "PL"]
+ignore = ["PLR0913"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["PLR2004"]
+"scripts/**" = ["PLR2004"]
 
 # --------------------------------------------------------------- pytest (Bloque 5)
 [tool.pytest.ini_options]

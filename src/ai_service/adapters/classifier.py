@@ -8,7 +8,7 @@ alternar entre ellos.
 from pathlib import Path
 from typing import Any
 
-import joblib  # noqa: F401 - lo usarás en from_path
+import joblib
 
 from ai_service.domain.models import Prediction
 from ai_service.domain.ports import Classifier
@@ -25,16 +25,17 @@ class SklearnClassifier:
         pipeline = joblib.load(path)
         return cls(pipeline)
 
-    def predict(self, texts: list[str]) -> list[Prediction]:
+    def predict(self, textos: list[str]) -> list[Prediction]:
         results = []
-        probas = self._pipeline.predict_proba(texts)  
-        classes = self._pipeline.classes_            
+        probas = self._pipeline.predict_proba(textos)
+        classes = self._pipeline.classes_
         for row in probas:
-            best = int(row.argmax())                 # índice de la clase más probable
+            best = int(row.argmax())  # índice de la clase más probable
             label = classes[best]
-            score = row[best]            
+            score = row[best]
             results.append(Prediction(label, score))
         return results
+
 
 class KeywordClassifier:
     """Adapter alternativo basado en reglas de palabras clave.
@@ -46,15 +47,15 @@ class KeywordClassifier:
     """
 
     def __init__(self, keywords: dict[str, list[str]], default: str = "desconocido") -> None:
-        #raise NotImplementedError("TODO Sesión 3: KeywordClassifier.__init__")
+        # raise NotImplementedError("TODO Sesión 3: KeywordClassifier.__init__")
         self.keywords = {
             label: [word.lower() for word in words] for label, words in keywords.items()
         }
         self.default = default
 
-    def predict(self, texts: list[str]) -> list[Prediction]:
+    def predict(self, textos: list[str]) -> list[Prediction]:
         results = []
-        for texto in texts:
+        for texto in textos:
             max_score = 0
             max_label = self.default
             score_global = 0
@@ -66,12 +67,13 @@ class KeywordClassifier:
                     max_label = label
             if score_global > 0:
                 label = max_label
-                score = max_score / score_global      
+                score = max_score / score_global
             else:
                 label = self.default
-                score = 0.0          
+                score = 0.0
             results.append(Prediction(label, score))
         return results
+
 
 def load_classifier(path: str | Path) -> Classifier | None:
     """TODO: si el archivo existe, devuelve un ``SklearnClassifier`` cargado; si no,
@@ -79,4 +81,5 @@ def load_classifier(path: str | Path) -> Classifier | None:
     """
     if Path(path).exists():
         return SklearnClassifier.from_path(path)
-    else : None
+    else:
+        return None

@@ -4,7 +4,7 @@ import httpx  # noqa: F401 - lo usarás en HttpLLMClient
 
 from ai_service.adapters.retry import con_reintentos
 from ai_service.config import Settings
-from ai_service.domain.errors import LLMUnavailableError  # noqa: F401
+from ai_service.domain.errors import LLMUnavailableError
 from ai_service.domain.ports import LLMClient
 
 

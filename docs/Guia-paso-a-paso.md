@@ -1,5 +1,5 @@
 # Guía paso a paso
- 
+
 Ocho sesiones para construir `ai-service` mientras aprendes las prácticas que separan un notebook de un sistema en producción. Cada sesión sigue el mismo ciclo: concepto, ejemplo resuelto, tu turno, checkpoint y commit.
 
 ## Cómo usar esta guía
@@ -372,9 +372,9 @@ Verifica este primer bloque con `uv run pytest tests/unit/test_summarizer.py`: d
 
 ```python
 probas = self._pipeline.predict_proba(texts)  # una fila por texto, una columna por clase
-classes = self._pipeline.classes_            # el nombre de cada columna
+classes = self._pipeline.classes_  # el nombre de cada columna
 for row in probas:
-    best = int(row.argmax())                 # índice de la clase más probable
+    best = int(row.argmax())  # índice de la clase más probable
     # TODO: arma un Prediction con classes[best] y row[best]
 ```
 

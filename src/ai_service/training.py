@@ -5,15 +5,15 @@ Toma la lógica del notebook ``notebooks/00_punto_de_partida.ipynb`` y conviért
 funciones puras y probables. ``scripts/train.py`` ya está escrito y las llama.
 """
 
-import json  # noqa: F401 - lo usarás en save_artifacts
+import json
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-import joblib  # noqa: F401 - lo usarás en save_artifacts
-from sklearn.feature_extraction.text import TfidfVectorizer  # noqa: F401
-from sklearn.linear_model import LogisticRegression  # noqa: F401
-from sklearn.metrics import accuracy_score, f1_score  # noqa: F401
+import joblib
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, f1_score
 from sklearn.pipeline import Pipeline
 
 CATEGORIAS: tuple[str, ...] = ("comp.graphics", "rec.autos", "sci.med")
@@ -61,12 +61,12 @@ def train_and_evaluate(dataset: Dataset, seed: int = 42) -> tuple[Pipeline, dict
     pipeline.fit(dataset.x_train, dataset.y_train)
     y_pred = pipeline.predict(dataset.x_test)
     metrics = {
-        "f1_macro": round(f1_score(dataset.y_test, y_pred, average='macro'), 4),
-        "accuracy": round(accuracy_score(dataset.y_test, y_pred), 4), 
-        "n_train": len(dataset.x_train), 
-        "n_test": len(dataset.x_test)
+        "f1_macro": round(f1_score(dataset.y_test, y_pred, average="macro"), 4),
+        "accuracy": round(accuracy_score(dataset.y_test, y_pred), 4),
+        "n_train": len(dataset.x_train),
+        "n_test": len(dataset.x_test),
     }
-    
+
     return pipeline, metrics
 
 
@@ -74,12 +74,12 @@ def save_artifacts(
     pipeline: Pipeline, metrics: dict[str, Any], out_dir: Path, model_version: str
 ) -> Path:
     out_dir.mkdir(parents=True, exist_ok=True)
-    
-    model_path = out_dir / 'model.joblib'
-    joblib.dump(pipeline, model_path)
-    metrics['model_version'] = model_version
 
-    metrics_path = out_dir / 'metrics.json'
-    with open(metrics_path, 'w') as f:
+    model_path = out_dir / "model.joblib"
+    joblib.dump(pipeline, model_path)
+    metrics["model_version"] = model_version
+
+    metrics_path = out_dir / "metrics.json"
+    with open(metrics_path, "w") as f:
         json.dump(metrics, f, indent=2)
     return model_path
