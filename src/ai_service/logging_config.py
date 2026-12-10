@@ -1,8 +1,8 @@
 """Logging estructurado en JSON con structlog (Bloque 6)."""
 
-import logging  # noqa: F401 - lo usarás en basicConfig
+import logging
 
-import structlog  # noqa: F401 - lo usarás en configure
+import structlog
 
 
 def configure_logging(level: str = "INFO") -> None:
@@ -14,4 +14,14 @@ def configure_logging(level: str = "INFO") -> None:
        add_log_level, TimeStamper en ISO y JSONRenderer; y LoggerFactory de stdlib.
     Se verifica en la Sesión 7: la API lo llama al arrancar.
     """
-    raise NotImplementedError("TODO Sesión 6: configure_logging")
+    logging.basicConfig(level=level, format="%(message)s")
+    structlog.configure(
+        processors=[
+            structlog.contextvars.merge_contextvars,
+            structlog.processors.add_log_level,
+            structlog.processors.TimeStamper(fmt="iso"),
+            structlog.processors.JSONRenderer(),
+        ],
+        logger_factory=structlog.stdlib.LoggerFactory(),
+    )
+    # raise NotImplementedError("TODO Sesión 6: configure_logging")

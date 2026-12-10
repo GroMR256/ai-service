@@ -13,30 +13,39 @@ Define los campos de cada modelo. Pista: un tipo reutilizable
 | HealthResponse    | status: str · model_loaded: bool                                       |
 """
 
-from typing import Annotated  # noqa: F401
+from typing import Annotated
 
-from pydantic import BaseModel, Field  # noqa: F401
+from pydantic import BaseModel, Field
+
+Texto = Annotated[str, Field(min_length=1, max_length=20_000)]
 
 
 class SummarizeRequest(BaseModel):
-    pass  # TODO
+    text: Texto
+    max_words: int = Field(default=80, ge=10, le=300)
 
 
 class SummarizeResponse(BaseModel):
-    pass  # TODO
-
-
-class ClassifyRequest(BaseModel):
-    pass  # TODO
-
-
-class PredictionOut(BaseModel):
-    pass  # TODO
-
-
-class ClassifyResponse(BaseModel):
-    pass  # TODO
+    summary: str
+    model: str
+    prompt_version: str
 
 
 class HealthResponse(BaseModel):
-    pass  # TODO
+    status: str
+    model_loaded: bool
+
+
+class ClassifyRequest(BaseModel):
+    texts: list[Texto] = Field(min_length=1, max_length=100)
+
+
+class PredictionOut(BaseModel):
+    label: str
+    score: float
+
+
+class ClassifyResponse(BaseModel):
+    predictions: list[PredictionOut]
+    model_version: str
+    # prompt_version=PROMPT_VERSION

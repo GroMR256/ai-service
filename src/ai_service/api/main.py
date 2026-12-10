@@ -20,21 +20,45 @@ Lo que debes construir:
      ``ModelNotLoadedError`` → 503. ``model_version`` sale de la configuración.
 """
 
-from collections.abc import AsyncGenerator
+import time
+import uuid
+from collections.abc import AsyncGenerator, Awaitable, Callable
 from contextlib import asynccontextmanager
+from typing import Annotated
 
-from fastapi import FastAPI, Request
+import structlog
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
 
 from ai_service import __version__
+from ai_service.adapters.classifier import load_classifier
+from ai_service.adapters.llm import build_llm
+from ai_service.api.schemas import (
+    ClassifyRequest,
+    ClassifyResponse,
+    HealthResponse,
+    PredictionOut,
+    SummarizeRequest,
+    SummarizeResponse,
+)
+from ai_service.config import get_settings
+from ai_service.domain.errors import LLMUnavailableError, ModelNotLoadedError
+from ai_service.logging_config import configure_logging
 from ai_service.services.classifier import TextClassifier
-from ai_service.services.summarizer import Summarizer
+from ai_service.services.summarizer import PROMPT_VERSION, Summarizer
+
+log = structlog.get_logger()
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
-    # TODO 1: crea aquí los adaptadores, una sola vez al arrancar
+    settings = get_settings()
+    configure_logging(settings.log_level)
+    app.state.llm = build_llm(settings)
+    app.state.classifier = load_classifier(settings.model_path)
     yield
-    # TODO 1: cierra aquí lo que haga falta
+    close = getattr(app.state.llm, "close", None)
+    if callable(close):
+        close()
 
 
 app = FastAPI(title="ai-service", version=__version__, lifespan=lifespan)
@@ -43,11 +67,74 @@ app = FastAPI(title="ai-service", version=__version__, lifespan=lifespan)
 
 
 def get_summarizer(request: Request) -> Summarizer:
-    raise NotImplementedError("TODO Sesión 7: get_summarizer")
+    return Summarizer(request.app.state.llm)
 
 
 def get_text_classifier(request: Request) -> TextClassifier:
-    raise NotImplementedError("TODO Sesión 7: get_text_classifier")
+    return TextClassifier(request.app.state.classifier)
+
+
+@app.get("/health", response_model=HealthResponse)
+def health(request: Request) -> HealthResponse:
+    return HealthResponse(status="ok", model_loaded=request.app.state.classifier is not None)
 
 
 # TODO 4: endpoints /health, /v1/summaries y /v1/classifications
+
+
+@app.post("/v1/summaries", response_model=SummarizeResponse)
+def summarize(
+    body: SummarizeRequest,
+    summarizer: Annotated[Summarizer, Depends(get_summarizer)],
+) -> SummarizeResponse:
+    try:
+        summary = summarizer.summarize(body.text, max_words=body.max_words)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except LLMUnavailableError as exc:
+        raise HTTPException(status_code=503, detail="Proveedor LLM no disponible") from exc
+    return SummarizeResponse(
+        summary=summary, model=get_settings().llm_model, prompt_version=PROMPT_VERSION
+    )
+
+
+@app.post("/v1/classifications", response_model=ClassifyResponse)
+def classify(
+    body: ClassifyRequest,
+    classifier: Annotated[TextClassifier, Depends(get_text_classifier)],
+) -> ClassifyResponse:
+    try:
+        resultados = []
+        predictions = classifier.classify(body.texts)
+        for i in predictions:
+            resultados.append(PredictionOut(label=i.label, score=i.score))
+        # summarize(body.text, max_words=body.max_words)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except ModelNotLoadedError as exc:
+        raise HTTPException(status_code=503, detail="Modelo no cargado") from exc
+    return ClassifyResponse(predictions=resultados, model_version=get_settings().model_version)
+
+
+@app.middleware("http")
+async def contexto_de_request(
+    request: Request, call_next: Callable[[Request], Awaitable[Response]]
+) -> Response:
+    structlog.contextvars.clear_contextvars()
+    request_id = request.headers.get("x-request-id") or str(uuid.uuid4())
+    structlog.contextvars.bind_contextvars(request_id=request_id)
+    inicio = time.perf_counter()
+    response = await call_next(request)
+
+    # TODO: calcula latencia_ms, agrega el header x-request-id a la respuesta
+    #       y registra un log "request" con método, ruta, status y latencia
+    latencia_ms = (time.perf_counter() - inicio) * 1000
+    response.headers["x-request-id"] = request_id
+    log.info(
+        "request",
+        method=request.method,
+        path=request.url.path,
+        status=response.status_code,
+        latencia_ms=latencia_ms,
+    )
+    return response
