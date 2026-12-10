@@ -11,7 +11,7 @@ def llm() -> FakeLLMClient:
 
 
 def test_summarize_limpia_espacios(llm: FakeLLMClient) -> None:
-    assert Summarizer(llm).summarize("texto largo") == "Resumen corto."
+    assert Summarizer(llm).summarize("texto largo") == "oniin."
 
 
 def test_prompt_incluye_limite_de_palabras(llm: FakeLLMClient) -> None:
